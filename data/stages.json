@@ -1,0 +1,15 @@
+{
+  "stages": [
+    { "stage": 1,  "week": 1, "title": "Pronouns, Greetings & Identity",          "file": "stage-01.json" },
+    { "stage": 2,  "week": 1, "title": "Family, Numbers & Quantifiers",           "file": "stage-02.json" },
+    { "stage": 3,  "week": 2, "title": "Dates, Time & Food Basics",               "file": null },
+    { "stage": 4,  "week": 3, "title": "Hobbies, Sports & Core Particles",        "file": null },
+    { "stage": 5,  "week": 3, "title": "Home, School & Essential Adjectives",     "file": null },
+    { "stage": 6,  "week": 4, "title": "Making Plans, Phone Calls & Appointments", "file": null },
+    { "stage": 7,  "week": 5, "title": "School Life, Exams & Study Habits",       "file": null },
+    { "stage": 8,  "week": 6, "title": "Shopping, Clothing, Colors & Money",      "file": null },
+    { "stage": 9,  "week": 7, "title": "Transportation, Directions & Travel",     "file": null },
+    { "stage": 10, "week": 8, "title": "Weather, Dining Out & Health Basics",     "file": null },
+    { "stage": 11, "week": 9, "title": "9th-Grade Grammar Connectors",            "file": null }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "games": [
+    { "id": "triage",    "title": "Hanzi Triage",    "tagline": "Sort every word into Hard, Medium, Easy", "path": "triage/",    "status": "live" },
+    { "id": "perceptle", "title": "Hanzi Perceptle", "tagline": "2-minute daily gauntlet",                 "path": "perceptle/", "status": "soon" },
+    { "id": "lineup",    "title": "Mandarin Lineup", "tagline": "Draft a perfect sentence",                "path": "lineup/",    "status": "soon" },
+    { "id": "scope",     "title": "Scope & Strike",  "tagline": "Snipe the right character",               "path": "scope/",     "status": "soon" },
+    { "id": "runner",    "title": "Lane Runner",     "tagline": "Pick the right gate at speed",            "path": "runner/",    "status": "soon" }
+  ]
+}

@@ -450,6 +450,10 @@ function renderParent() {
   const backupText = !st.enabled ? 'Not set up (see README)' : st.pending ? 'Pending, will retry' : st.lastOkAt ? `Last sent ${fmtWhen(st.lastOkAt)}` : 'Nothing sent yet';
 
   show(`
+    <div class="p-row ${s.deviceName ? '' : 'needs'}">
+      <div><div class="k">Device name</div><div class="v">${s.deviceName ? esc(s.deviceName) : 'not set: name this device so backups are easy to tell apart'} · id ${esc(s.deviceId)}</div></div>
+      <button class="toggle" data-act="name" style="padding:0 12px">${s.deviceName ? 'Edit' : 'Set'}</button>
+    </div>
     <div class="p-row">
       <div><div class="k">Stage</div><div class="v">${esc(stage?.title || '')}</div></div>
       <div class="stepper"><button data-act="stage-" ${s.stage <= 1 ? 'disabled' : ''}>−</button><span>${s.stage}</span><button data-act="stage+" ${s.stage >= maxStage ? 'disabled' : ''}>+</button></div>
@@ -487,6 +491,16 @@ function renderParent() {
     </div>`);
 
   const on = (act, fn) => app.querySelector(`[data-act="${act}"]`)?.addEventListener('click', fn);
+  on('name', () => modal({
+    title: 'Device name',
+    body: `<p>Shows in progress reports and the Google Sheet, e.g. "Leo's iPhone" or "Dad test".</p>
+      <input type="text" id="dn" maxlength="${P.DEVICE_NAME_MAX}" value="${esc(s.deviceName)}" autocomplete="off" placeholder="e.g. Leo's iPhone">`,
+    onOpen: el => { const i = el.querySelector('#dn'); i.focus(); i.select(); },
+    actions: [
+      { label: 'Cancel' },
+      { label: 'Save', kind: 'primary', onClick: el => { P.setDeviceName(el.querySelector('#dn').value); renderParent(); } },
+    ],
+  }));
   on('stage-', () => { P.saveSettings({ stage: s.stage - 1 }); renderParent(); });
   on('stage+', () => { P.saveSettings({ stage: s.stage + 1 }); renderParent(); });
   on('auto', () => { P.saveSettings({ autoUnlock: !s.autoUnlock }); renderParent(); });

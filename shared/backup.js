@@ -120,7 +120,7 @@ export async function buildReport(data) {
   const stageTitle = data.stages.find(x => x.stage === s.stage)?.title || '';
   const h = id => data.words[id]?.hanzi || id;
 
-  const lines = [`C Train · Hanzi Triage · ${fmtTime(Date.now())}`];
+  const lines = [`C Train · Hanzi Triage · ${s.deviceName || 'unnamed device'} · ${fmtTime(Date.now())}`];
   if (run) {
     const when = P.dayNumber(run.t) === today ? '' : ` (${new Date(run.t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})`;
     lines.push(`Last run${when}: ${cap(run.mode)} · ${run.score} ${rankFor(run.score)}  (Sight ${run.sight} · Sound ${run.sound} · Speed ${run.speed} · Rematch ${run.rematch})`);
@@ -149,7 +149,7 @@ export async function buildReport(data) {
   const fields = {
     token: BACKUP.TOKEN,
     sent_at: new Date().toISOString(),
-    device: s.deviceId,
+    device: P.deviceLabel(s), // Sheet column: "Leo's iPhone (k3x9qa)"
     game: 'triage',
     mode: run?.mode || '',
     score: run?.score ?? '',

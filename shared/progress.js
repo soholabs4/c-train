@@ -76,7 +76,7 @@ function randomId() {
 
 export function settings() {
   const s = read(KEYS.settings, null) || {};
-  const merged = { stage: 1, autoUnlock: true, pinHash: null, deviceId: null, ...s };
+  const merged = { stage: 1, autoUnlock: true, pinHash: null, deviceId: null, deviceName: '', ...s };
   if (!merged.deviceId) {
     merged.deviceId = randomId();
     write(KEYS.settings, merged);
@@ -99,6 +99,17 @@ export function saveMeta(m) { write(KEYS.meta, m); }
 export function attempts() { return read(KEYS.attempts, []); }
 
 function baseline() { return read(KEYS.baseline, null) || { v: 1, words: {} }; }
+
+export const DEVICE_NAME_MAX = 30;
+
+export function setDeviceName(name) {
+  return saveSettings({ deviceName: String(name || '').replace(/\s+/g, ' ').trim().slice(0, DEVICE_NAME_MAX) });
+}
+
+// "Leo's iPhone (k3x9qa)", or just the random id when no name is set.
+export function deviceLabel(s = settings()) {
+  return s.deviceName ? `${s.deviceName} (${s.deviceId})` : s.deviceId;
+}
 
 // --- word state ---
 
@@ -278,7 +289,7 @@ export function snapshot() {
     v: 1,
     t: Date.now(),
     device: s.deviceId,
-    settings: { stage: s.stage, autoUnlock: s.autoUnlock, pinHash: s.pinHash },
+    settings: { stage: s.stage, autoUnlock: s.autoUnlock, pinHash: s.pinHash, deviceName: s.deviceName || '' },
     bests: m.bests,
     days: m.days.slice(-400),
     runs: m.runs.slice(-100),
@@ -313,6 +324,8 @@ export function mergeSnapshots(local, incoming) {
       stage: Math.max(local.settings?.stage || 1, incoming.settings?.stage || 1),
       autoUnlock: newer.settings?.autoUnlock ?? true,
       pinHash: local.settings?.pinHash || incoming.settings?.pinHash || null,
+      // a phone keeps its own name; a restore only fills it in when blank
+      deviceName: local.settings?.deviceName || incoming.settings?.deviceName || '',
     },
     bests,
     days,
@@ -324,7 +337,7 @@ export function mergeSnapshots(local, incoming) {
 function adoptSnapshot(snap, extraMeta = {}) {
   write(KEYS.baseline, { v: 1, words: snap.words });
   write(KEYS.attempts, []);
-  saveSettings({ stage: snap.settings.stage, autoUnlock: snap.settings.autoUnlock, pinHash: snap.settings.pinHash });
+  saveSettings({ stage: snap.settings.stage, autoUnlock: snap.settings.autoUnlock, pinHash: snap.settings.pinHash, deviceName: snap.settings.deviceName || '' });
   const m = meta();
   saveMeta({ ...m, bests: snap.bests, days: snap.days, runs: snap.runs, ...extraMeta });
   stateCache = null;

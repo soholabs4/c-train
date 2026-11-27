@@ -112,5 +112,10 @@ Notes:
 ## Parent panel
 
 Long-press the **HANZI TRIAGE** title. The first time, it asks you to set a
-4-digit code. From there: change stage, toggle auto-unlock, back up now,
-restore, export/import a backup file, reset a stage.
+4-digit code. From there: name the device, change stage, toggle auto-unlock,
+back up now, restore, export/import a backup file, reset a stage.
+
+**Name each device** (e.g. "Leo's iPhone", "Dad test"). The name appears in
+reports and in the Sheet's `device` column as `Leo's iPhone (k3x9qa)`, so test
+rows are easy to tell apart. When restoring, use a code from his device's rows;
+the restore screen warns if a backup came from a different named device.

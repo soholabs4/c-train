@@ -214,9 +214,11 @@ export function confirmRestore(snap, { onDone } = {}) {
   const when = new Date(snap.t).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   modal({
     title: 'Restore progress',
-    body: `<p>Backup from <b style="color:var(--text)">${esc(when)}</b></p>
+    body: `<p>Backup from <b style="color:var(--text)">${esc(snap.settings?.deviceName || 'an unnamed device')}</b>, ${esc(when)}</p>
            <p>Stage ${snap.settings?.stage ?? 1} · ${nWords} words · ${counts[1]} hard / ${counts[2]} medium / ${counts[3]} easy</p>
-           <p>This phone has: ${localWords ? `${localWords} words saved. Each word keeps whichever is newer.` : 'nothing saved'}</p>`,
+           <p>This phone${P.settings().deviceName ? ` (${esc(P.settings().deviceName)})` : ''} has: ${localWords ? `${localWords} words saved. Each word keeps whichever is newer.` : 'nothing saved'}</p>
+           ${snap.settings?.deviceName && P.settings().deviceName && snap.settings.deviceName !== P.settings().deviceName
+             ? `<p class="error">This backup came from a different device. Only restore it if that's what you meant.</p>` : ''}`,
     actions: [
       { label: 'Cancel' },
       {

@@ -276,3 +276,21 @@ test('backup size stays small (~1 KB per 100 words)', async () => {
   const perHundred = code.length / words.length * 100;
   assert.ok(perHundred < 1500, `${Math.round(perHundred)} chars per 100 words`);
 });
+
+test('device name: shown in label, survives a restore, never overwrites a named phone', async () => {
+  P.setDeviceName("  Leo's   iPhone  ");
+  assert.equal(P.settings().deviceName, "Leo's iPhone");
+  assert.equal(P.deviceLabel(), `Leo's iPhone (${P.settings().deviceId})`);
+  triageRun('s01_wo', [true, 1000], [true, 1000]);
+  const code = await encode(P.snapshot());
+
+  P.useStorage(null); // cleared phone: name comes back from the backup
+  P.restore(await decode(code));
+  assert.equal(P.settings().deviceName, "Leo's iPhone");
+
+  P.useStorage(null); // a named test device keeps its own name
+  P.setDeviceName('Dad test');
+  P.restore(await decode(code));
+  assert.equal(P.settings().deviceName, 'Dad test');
+  assert.equal(P.setDeviceName('x'.repeat(50)).deviceName.length, P.DEVICE_NAME_MAX);
+});

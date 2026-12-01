@@ -91,7 +91,7 @@ export function saveSettings(patch) {
 }
 
 export function meta() {
-  return { bests: {}, days: [], runs: [], lastRun: null, restoredAt: null, unlockNotice: null, ...(read(KEYS.meta, null) || {}) };
+  return { bests: {}, days: [], runs: [], lastRun: null, lastScope: null, restoredAt: null, unlockNotice: null, ...(read(KEYS.meta, null) || {}) };
 }
 
 export function saveMeta(m) { write(KEYS.meta, m); }
@@ -272,6 +272,23 @@ export function recordRun(run) {
   const isBest = prevBest == null || run.score > prevBest;
   if (isBest) m.bests[run.mode] = run.score;
   m.lastRun = { ...run, t: Date.now() };
+  saveMeta(m);
+  return { isBest, prevBest };
+}
+
+// Scope & Strike runs: [day, 'sm'|'sb', score, accuracy, speed, streak, focus, seconds].
+// Bests are kept under their own keys so they never mix with Triage's.
+export function recordScopeRun(run) {
+  const m = meta();
+  const today = dayNumber();
+  m.runs.push([today, run.mode === 'mission' ? 'sm' : 'sb', run.score, run.accuracy, run.speed, run.streak, run.focus, run.durationSec]);
+  if (m.runs.length > 500) m.runs = m.runs.slice(-500);
+  if (!m.days.includes(today)) m.days.push(today);
+  const key = `scope-${run.mode}`;
+  const prevBest = m.bests[key] ?? null;
+  const isBest = prevBest == null || run.score > prevBest;
+  if (isBest) m.bests[key] = run.score;
+  m.lastScope = { ...run, t: Date.now() };
   saveMeta(m);
   return { isBest, prevBest };
 }

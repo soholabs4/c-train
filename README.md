@@ -9,7 +9,15 @@ no build step, hosted on GitHub Pages. Design notes live in
 | Game | Path | Status |
 |---|---|---|
 | Hanzi Triage | `triage/` | live |
-| Hanzi Perceptle, Mandarin Lineup, Scope & Strike, Lane Runner | | soon |
+| Scope & Strike | `scope/` | live |
+| Hanzi Perceptle, Mandarin Lineup, Lane Runner | | soon |
+
+**Scope & Strike** (pinyin → characters shooting game) uses every word in the
+unlocked stages, placed or not, so it's playable from day one. Mission misses
+(first shot only) send a word to Hard; Blitz misses are listed but don't move
+boxes. Options on its home screen: sniper or quick-tap controls, sound, and
+which stages' words to use. Open `scope/?debug` to get a `window.__scope` hook
+for testing from the browser console.
 
 The ☰ menu reads `data/games.json`. To add a game, build its page (include
 `shared/theme.css` and call `initShell()` from `shared/shell.js`), then set its

@@ -102,7 +102,8 @@ export function restoreLink(code) {
 }
 
 // Builds the readable report + backup code. `data` comes from loadData().
-export async function buildReport(data) {
+export async function buildReport(data, { game = 'triage' } = {}) {
+  const scope = game === 'scope';
   const s = P.settings();
   const m = P.meta();
   const snap = P.snapshot();
@@ -114,16 +115,26 @@ export async function buildReport(data) {
   const today = P.dayNumber();
   const weekRuns = m.runs.filter(r => today - r[0] < 7);
   const weekMin = Math.round(weekRuns.reduce((a, r) => a + (r[7] || 0), 0) / 60);
-  const best = Math.max(...Object.values(m.bests), -1);
-  const run = m.lastRun;
+  const bestKeys = scope ? [] : ['placement', 'practice'];
+  const best = Math.max(...bestKeys.map(k => m.bests[k] ?? -1), -1);
+  const run = scope ? null : m.lastRun;
+  const sr = scope ? m.lastScope : null;
   const stageCount = data.stages.length;
   const stageTitle = data.stages.find(x => x.stage === s.stage)?.title || '';
   const h = id => data.words[id]?.hanzi || id;
 
-  const lines = [`C Train · Hanzi Triage · ${s.deviceName || 'unnamed device'} · ${fmtTime(Date.now())}`];
+  const lines = [`C Train · ${scope ? 'Scope & Strike' : 'Hanzi Triage'} · ${s.deviceName || 'unnamed device'} · ${fmtTime(Date.now())}`];
   if (run) {
     const when = P.dayNumber(run.t) === today ? '' : ` (${new Date(run.t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})`;
     lines.push(`Last run${when}: ${cap(run.mode)} · ${run.score} ${rankFor(run.score)}  (Sight ${run.sight} · Sound ${run.sound} · Speed ${run.speed} · Rematch ${run.rematch})`);
+  }
+  if (sr) {
+    const when = P.dayNumber(sr.t) === today ? '' : ` (${new Date(sr.t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})`;
+    const head = sr.mode === 'blitz' ? `${sr.found} words found · ${sr.score} pts ${sr.rank}` : `${sr.score} ${sr.rank}`;
+    lines.push(`Last run${when}: ${cap(sr.mode)} · ${head}  (Accuracy ${sr.accuracy} · Speed ${sr.speed} · Streak ${sr.streak} · Focus ${sr.focus})`);
+    if (sr.misses && sr.misses.length) lines.push(`Missed: ${sr.misses.map(x => `${h(x.w)} (shot ${x.shot})`).join(' · ')}`);
+    const sb = ['mission', 'blitz'].filter(k => m.bests[`scope-${k}`] != null).map(k => `${k} ${m.bests[`scope-${k}`]}`);
+    if (sb.length) lines.push(`Scope bests: ${sb.join(' · ')}`);
   }
   lines.push(`Stage ${s.stage} of ${stageCount}: ${stageTitle} (auto-unlock ${s.autoUnlock ? 'on' : 'off'}) · ${seen} / ${ids.length} words seen`);
   lines.push(`Boxes: ${counts[1]} hard · ${counts[2]} medium · ${counts[3]} easy`);
@@ -150,13 +161,13 @@ export async function buildReport(data) {
     token: BACKUP.TOKEN,
     sent_at: new Date().toISOString(),
     device: P.deviceLabel(s), // Sheet column: "Leo's iPhone (k3x9qa)"
-    game: 'triage',
-    mode: run?.mode || '',
-    score: run?.score ?? '',
-    rank: run ? rankFor(run.score) : '',
+    game,
+    mode: (sr || run)?.mode || '',
+    score: (sr || run)?.score ?? '',
+    rank: sr ? sr.rank : run ? rankFor(run.score) : '',
     sight: run?.sight ?? '',
     sound: run?.sound ?? '',
-    speed: run?.speed ?? '',
+    speed: (sr || run)?.speed ?? '',
     rematch: run?.rematch ?? '',
     stage: s.stage,
     hard: counts[1],
@@ -240,7 +251,7 @@ export async function flushOutbox() {
 }
 
 // Builds a fresh report from current progress and sends it.
-export async function backupNow(data) {
-  const report = await buildReport(data);
+export async function backupNow(data, opts) {
+  const report = await buildReport(data, opts);
   return autoSend(report.fields);
 }

@@ -1,0 +1,108 @@
+/* Scope & Strike screens */
+
+/* --- home --- */
+.pool-line { text-align: center; color: var(--muted); font-size: 12px; letter-spacing: 0.08em; margin: -6px 0 20px; }
+.mode-list { display: grid; gap: 10px; margin-bottom: 16px; }
+.mode-btn .play { color: var(--accent); width: 16px; }
+.mode-btn .name { letter-spacing: 0.25em; text-transform: uppercase; font-size: 14px; }
+.mode-btn .count { font-size: 13px; color: var(--muted); margin-left: 6px; }
+.mode-btn .best { margin-left: auto; color: var(--accent); font-size: 14px; }
+.opts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 6px 0 4px; }
+.opt-chip {
+  background: none; border: 1px solid var(--line); color: var(--muted);
+  padding: 8px 12px; min-height: 40px; font-size: 12px; cursor: pointer;
+}
+.opt-chip b { color: var(--text); font-weight: 400; }
+.link-btn {
+  display: block; margin: 14px auto 0; background: none; border: 0;
+  color: var(--muted); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase;
+  text-decoration: underline; text-underline-offset: 4px; cursor: pointer; min-height: 40px;
+}
+.howto { padding-left: 20px; margin: 0; display: grid; gap: 10px; }
+.howto b { color: var(--text); font-weight: 400; }
+
+/* --- play view: fills the screen under the title bar --- */
+body.playing { overflow: hidden; overscroll-behavior: none; }
+body.playing .subtitle { visibility: hidden; }
+.arena {
+  position: fixed; z-index: 10;
+  top: calc(var(--bar-h) + var(--safe-top)); left: 0; right: 0; bottom: 0;
+  display: flex; flex-direction: column;
+  max-width: 520px; margin: 0 auto;
+  background: var(--bg);
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.hud-top { display: flex; align-items: center; gap: 8px; padding: 4px 8px 0; }
+.hud-btn { background: none; border: 0; color: var(--muted); width: 40px; height: 40px; font-size: 17px; cursor: pointer; }
+.hud-mode { font-size: 12px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted); }
+.hud-prog { margin-left: auto; font-size: 16px; letter-spacing: 0.08em; }
+.hud-prog.low { color: var(--bad); }
+
+.hud-target {
+  position: relative; text-align: center;
+  margin: 2px 12px 8px; padding: 8px 10px 10px;
+  border: 1px solid var(--line); background: var(--panel);
+}
+.hud-target .label { display: block; font-size: 10px; letter-spacing: 0.35em; }
+.hud-target .py { display: block; font-size: clamp(30px, 9vw, 40px); color: var(--accent); line-height: 1.2; letter-spacing: 0.03em; min-height: 1.2em; }
+.hud-target .py.count { color: var(--text); }
+.hud-target .py.pop { animation: pyPop 260ms ease; }
+@keyframes pyPop { from { transform: scale(0.8); opacity: 0.3; } to { transform: none; opacity: 1; } }
+.toast {
+  position: absolute; left: 50%; bottom: -16px; transform: translateX(-50%);
+  background: var(--bad); color: #1b1f24; padding: 2px 12px;
+  font-family: var(--han); font-size: 18px; opacity: 0; pointer-events: none; white-space: nowrap; z-index: 2;
+}
+.toast.show { animation: toast 1000ms ease forwards; }
+@keyframes toast { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
+
+.field-wrap { position: relative; flex: 1; min-height: 0; margin: 0 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+#field { display: block; width: 100%; height: 100%; touch-action: none; }
+.level-flash {
+  position: absolute; left: 0; right: 0; top: 38%; text-align: center;
+  font-size: 28px; letter-spacing: 0.4em; color: var(--warn); opacity: 0; pointer-events: none;
+}
+.level-flash.show { animation: lvl 1200ms ease forwards; }
+@keyframes lvl { 0% { opacity: 0; transform: scale(1.3); } 20%, 70% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+
+.hud-bottom {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 16px calc(10px + var(--safe-bottom));
+}
+.stats { display: grid; gap: 2px; font-size: 14px; }
+.stats .k { color: var(--muted); font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; display: inline-block; width: 64px; }
+.stats b { font-weight: 400; color: var(--accent); }
+.fire {
+  width: 120px; height: 72px; border-radius: 36px;
+  background: var(--accent-dim); border: 2px solid var(--accent); color: var(--accent);
+  font-size: 18px; letter-spacing: 0.3em; font-weight: 600; cursor: pointer;
+  touch-action: manipulation;
+}
+.fire:active { background: var(--accent); color: var(--bg); }
+
+/* --- compare card --- */
+.compare-wrap { position: absolute; left: 0; right: 0; bottom: 0; top: 0; background: rgba(0,0,0,0.35); display: flex; align-items: flex-end; z-index: 5; }
+.compare-wrap[hidden] { display: none; }
+.compare {
+  width: 100%; background: var(--panel); border-top: 1px solid var(--bad);
+  padding: 16px 16px calc(18px + var(--safe-bottom)); animation: rise 180ms ease;
+}
+.compare.flat { border: 0; padding: 0; animation: none; background: none; }
+.cmp-row { display: grid; grid-template-columns: 74px auto auto 1fr; align-items: baseline; gap: 10px; padding: 6px 0; }
+.cmp-row .k { font-size: 11px; letter-spacing: 0.15em; color: var(--muted); text-transform: uppercase; }
+.cmp-row .han { font-size: 30px; font-weight: 300; }
+.cmp-row .py { font-size: 15px; }
+.cmp-row .en { font-size: 12px; color: var(--muted); }
+.cmp-row.bad .han, .cmp-row.bad .py { color: var(--bad); }
+.cmp-row.good .han, .cmp-row.good .py { color: var(--accent); }
+.cmp-hint { font-size: 13px; color: var(--warn); margin: 8px 0 0; }
+.cmp-tap { text-align: center; font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); margin: 12px 0 0; }
+@keyframes rise { from { transform: translateY(12px); opacity: 0; } }
+
+/* --- results --- */
+.miss-label { display: block; margin: 6px 0 0; text-align: center; }
+.miss-chips { justify-content: center; }
+.miss-chips .chip { display: flex; flex-direction: column; align-items: center; line-height: 1.2; padding: 6px 10px; }
+.miss-chips .shot { font-family: var(--mono); font-size: 10px; color: var(--bad); }
+.miss-chips .shot { font-family: var(--han); }
+.end-btns { margin-top: 10px; }

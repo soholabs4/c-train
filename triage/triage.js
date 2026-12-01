@@ -8,6 +8,7 @@ import { CONFIG } from '../shared/config.js';
 import { unlockedIds, stageHasWords, lastPlayableStage } from '../shared/data.js';
 import { displayPinyin, shuffle } from '../shared/decoys.js';
 import * as E from './engine.js';
+import { radar } from '../shared/radar.js';
 
 const app = document.getElementById('app');
 const SETS = 3; // Sight, Sound, Rematch
@@ -63,7 +64,7 @@ function renderHome() {
   const anySeen = ids.length - counts[0] > 0;
   const suggest = unseenCur > 0 || !anySeen ? 'placement' : 'practice';
   const m = P.meta();
-  const bests = Object.values(m.bests);
+  const bests = ['placement', 'practice'].map(k => m.bests[k]).filter(v => v != null);
   const best = bests.length ? Math.max(...bests) : null;
   const placedGood = cur.filter(id => P.state(id).box >= 2).length;
   const stageDone = cur.length && placedGood / cur.length >= CONFIG.UNLOCK_THRESHOLD;
@@ -296,26 +297,6 @@ function finishRun() {
 function avgCorrectMs(results) {
   const t = results.filter(r => r.ok && r.ms != null);
   return t.length ? t.reduce((a, r) => a + r.ms, 0) / t.length : null;
-}
-
-function radar(values) {
-  const cx = 180, cy = 150, R = 100;
-  const axes = [
-    { k: 'Sight', a: -90, lx: cx, ly: cy - R - 14, anchor: 'middle' },
-    { k: 'Sound', a: 0, lx: cx + R + 12, ly: cy + 5, anchor: 'start' },
-    { k: 'Speed', a: 90, lx: cx, ly: cy + R + 24, anchor: 'middle' },
-    { k: 'Rematch', a: 180, lx: cx - R - 12, ly: cy + 5, anchor: 'end' },
-  ];
-  const pt = (a, r) => [cx + r * Math.cos(a * Math.PI / 180), cy + r * Math.sin(a * Math.PI / 180)];
-  const ring = f => axes.map(x => pt(x.a, R * f).join(',')).join(' ');
-  const data = axes.map(x => pt(x.a, R * Math.max(0.02, values[x.k] / 100)));
-  return `<svg class="radar" viewBox="0 0 360 290" role="img" aria-label="Score radar">
-    ${[0.25, 0.5, 0.75, 1].map(f => `<polygon points="${ring(f)}" fill="none" stroke="var(--line)" stroke-width="1"/>`).join('')}
-    ${axes.map(x => { const [ex, ey] = pt(x.a, R); return `<line x1="${cx}" y1="${cy}" x2="${ex}" y2="${ey}" stroke="var(--line)"/>`; }).join('')}
-    <polygon points="${data.map(p => p.join(',')).join(' ')}" fill="var(--accent-dim)" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
-    ${data.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="var(--accent)"/>`).join('')}
-    ${axes.map(x => `<text x="${x.lx}" y="${x.ly}" text-anchor="${x.anchor}">${x.k}</text>`).join('')}
-  </svg>`;
 }
 
 function renderResults(rec, newBest, unlocked) {

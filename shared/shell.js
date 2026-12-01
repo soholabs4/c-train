@@ -49,12 +49,14 @@ function fmtAgo(t) {
 // --- shell ---
 
 let dataPromise = null;
+let currentGame = 'triage';
 export function data() {
   if (!dataPromise) dataPromise = loadData();
   return dataPromise;
 }
 
 export async function initShell({ current = null, title = null, mode = '', onTitleLongPress = null } = {}) {
+  if (current) currentGame = current;
   const d = await data();
 
   const bar = document.createElement('header');
@@ -150,7 +152,7 @@ export function attachLongPress(el, fn) {
 
 export async function openShare() {
   const d = await data();
-  const report = await B.buildReport(d);
+  const report = await B.buildReport(d, { game: currentGame });
   modal({
     title: 'Send progress to Dad',
     body: `<p>This sends your scores and boxes, plus a backup code so your progress can never get lost.</p>

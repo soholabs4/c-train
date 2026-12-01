@@ -6,7 +6,9 @@ export const ROOT = new URL('../', import.meta.url);
 let cache = null;
 
 async function json(path) {
-  const res = await fetch(new URL(path, ROOT));
+  // 'no-cache' = always ask GitHub whether the file changed (cheap when it
+  // hasn't), so new stages appear right away even in a Home Screen app.
+  const res = await fetch(new URL(path, ROOT), { cache: 'no-cache' });
   if (!res.ok) throw new Error(`Could not load ${path} (${res.status})`);
   return res.json();
 }

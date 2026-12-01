@@ -57,19 +57,23 @@ Word format:
 ```json
 { "id": "s03_jintian", "hanzi": "今天", "pinyin": "jīn|tiān", "english": "today",
   "phrase": "今天星期几？", "phrase_english": "What day is it today?",
-  "lookalikes": ["明天", "昨天"] }
+  "slots": ["time"], "lookalikes": ["明天", "昨天"] }
 ```
 
 - `pinyin`: `|` joins syllables inside a word, a space separates words
   (`"bú kè|qi"` shows as "bú kèqi"). The game uses the syllables to make
   wrong-tone decoys.
 - `id` must **never change** once shipped; saved progress refers to it.
+- `slots`: which sentence positions the word can fill, for Mandarin Lineup.
+  One or more of: subject, object, verb, modal, time, place, preposition,
+  adverb, adjective, number, measure, determiner, question, particle,
+  connector, phrase.
 - `lookalikes` (optional): characters/words that are easy to confuse with this
   one. Used for decoys.
 - `decoys_pinyin` (optional): hand-picked wrong pinyin, if the automatic
   tone variants aren't good.
 
-**Please have someone fluent check stages 1–2.** In particular: tone-sandhi
+**Please have someone fluent check stages 1–4.** In particular: tone-sandhi
 display choices (不客气 as "bú kèqi", 一些 as "yìxiē"), the starter phrases, and
 whether English glosses match how his class phrases them. A few phrases use
 common characters from later stages (有, 的, 很).

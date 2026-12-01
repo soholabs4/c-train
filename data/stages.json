@@ -2,8 +2,8 @@
   "stages": [
     { "stage": 1,  "week": 1, "title": "Pronouns, Greetings & Identity",          "file": "stage-01.json" },
     { "stage": 2,  "week": 1, "title": "Family, Numbers & Quantifiers",           "file": "stage-02.json" },
-    { "stage": 3,  "week": 2, "title": "Dates, Time & Food Basics",               "file": null },
-    { "stage": 4,  "week": 3, "title": "Hobbies, Sports & Core Particles",        "file": null },
+    { "stage": 3,  "week": 2, "title": "Dates, Time & Food Basics",               "file": "stage-03.json" },
+    { "stage": 4,  "week": 3, "title": "Hobbies, Sports & Core Particles",        "file": "stage-04.json" },
     { "stage": 5,  "week": 3, "title": "Home, School & Essential Adjectives",     "file": null },
     { "stage": 6,  "week": 4, "title": "Making Plans, Phone Calls & Appointments", "file": null },
     { "stage": 7,  "week": 5, "title": "School Life, Exams & Study Habits",       "file": null },

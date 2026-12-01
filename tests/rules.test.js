@@ -7,7 +7,9 @@ import { toneVariants, setTone, syllableTone, displayPinyin, meaningDecoys, hanz
 import { encode, decode, extractCode, crc32 } from '../shared/backup.js';
 import * as E from '../triage/engine.js';
 
-const words = ['stage-01.json', 'stage-02.json'].flatMap(f => {
+const stageFiles = JSON.parse(readFileSync(new URL('../data/stages.json', import.meta.url))).stages.filter(s => s.file).map(s => s.file);
+const SLOTS = ['subject', 'object', 'verb', 'modal', 'time', 'place', 'preposition', 'adverb', 'adjective', 'number', 'measure', 'determiner', 'question', 'particle', 'connector', 'phrase'];
+const words = stageFiles.flatMap(f => {
   const deck = JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url)));
   return deck.words.map(w => ({ ...w, stage: deck.stage }));
 });
@@ -37,6 +39,9 @@ test('word data: unique ids, required fields, valid pinyin', () => {
     assert.ok(!ids.has(w.id), `duplicate id ${w.id}`);
     ids.add(w.id);
     for (const k of ['hanzi', 'pinyin', 'english', 'phrase', 'phrase_english']) assert.ok(w[k], `${w.id} missing ${k}`);
+    assert.ok(Array.isArray(w.slots) && w.slots.length, `${w.id} missing slots`);
+    for (const s of w.slots) assert.ok(SLOTS.includes(s), `${w.id} unknown slot ${s}`);
+    assert.ok(!(w.lookalikes || []).includes(w.hanzi), `${w.id} lists itself as a lookalike`);
     const syllables = w.pinyin.split(/[| ]/);
     assert.equal(syllables.length, [...w.hanzi].length, `${w.id}: ${syllables.length} syllables for ${w.hanzi}`);
   }
@@ -293,4 +298,20 @@ test('device name: shown in label, survives a restore, never overwrites a named 
   P.restore(await decode(code));
   assert.equal(P.settings().deviceName, 'Dad test');
   assert.equal(P.setDeviceName('x'.repeat(50)).deviceName.length, P.DEVICE_NAME_MAX);
+});
+
+test('every stage has enough subjects, verbs and objects for 3-slot lineups by stage 3', () => {
+  const upTo = n => words.filter(w => w.stage <= n);
+  const count = (list, slot) => list.filter(w => w.slots.includes(slot)).length;
+  const s3 = upTo(3);
+  assert.ok(count(s3, 'subject') >= 4 && count(s3, 'verb') >= 6 && count(s3, 'object') >= 10,
+    `stage 3: ${count(s3, 'subject')} subjects, ${count(s3, 'verb')} verbs, ${count(s3, 'object')} objects`);
+});
+
+test('no duplicate hanzi across stages', () => {
+  const seen = new Map();
+  for (const w of words) {
+    assert.ok(!seen.has(w.hanzi), `${w.hanzi} in both ${seen.get(w.hanzi)} and ${w.id}`);
+    seen.set(w.hanzi, w.id);
+  }
 });

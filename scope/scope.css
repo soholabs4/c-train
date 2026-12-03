@@ -71,7 +71,9 @@ body.playing .subtitle { visibility: hidden; }
 }
 .stats { display: grid; gap: 2px; font-size: 14px; }
 .stats .k { color: var(--muted); font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; display: inline-block; width: 64px; }
-.stats b { font-weight: 400; color: var(--accent); }
+.stats b { font-weight: 400; color: var(--accent); display: inline-block; }
+.stats b.bump { animation: bump 320ms ease; }
+@keyframes bump { 30% { transform: scale(1.5); color: #ffd75e; } }
 .fire {
   width: 120px; height: 72px; border-radius: 36px;
   background: var(--accent-dim); border: 2px solid var(--accent); color: var(--accent);

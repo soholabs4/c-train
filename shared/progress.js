@@ -288,9 +288,12 @@ export function recordScopeRun(run) {
   const prevBest = m.bests[key] ?? null;
   const isBest = prevBest == null || run.score > prevBest;
   if (isBest) m.bests[key] = run.score;
+  const prevStreak = m.bests['scope-streak'] ?? null;
+  const streakBest = run.longest != null && (prevStreak == null || run.longest > prevStreak);
+  if (streakBest) m.bests['scope-streak'] = run.longest;
   m.lastScope = { ...run, t: Date.now() };
   saveMeta(m);
-  return { isBest, prevBest };
+  return { isBest, prevBest, streakBest, prevStreak };
 }
 
 // --- snapshot, restore, compaction (see design §8) ---

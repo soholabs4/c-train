@@ -8,7 +8,7 @@ import { rankFor } from '../shared/backup.js';
 
 export const SCOPE = {
   MISSION_TARGETS: 10,
-  BLITZ_SECONDS: 120,
+  BLITZ_SECONDS: 90,
   FIGURES_START: 6, FIGURES_MAX: 8, RAMP_EVERY_S: 30, RAMP_SPEED: 0.10,
   SHOCK_SPEED: 1.8, SHOCK_SECONDS: 3, RECHAMBER_MS: 600,
   ASSIST_AFTER_WRONG: 3,
@@ -153,17 +153,20 @@ export function blitzHitPoints(ms, streakIncludingThisHit) {
   return Math.round((SCOPE.BLITZ_HIT + bonus) * multiplier(streakIncludingThisHit));
 }
 
+// words found in a 90-second Blitz (first guesses; tune after real play)
 export function blitzRank(found) {
-  if (found >= 30) return 'S';
-  if (found >= 24) return 'A';
-  if (found >= 18) return 'B';
-  if (found >= 12) return 'C';
-  if (found >= 8) return 'D';
+  if (found >= 23) return 'S';
+  if (found >= 18) return 'A';
+  if (found >= 14) return 'B';
+  if (found >= 9) return 'C';
+  if (found >= 6) return 'D';
   return 'F';
 }
 
 // targets: [{ firstOk, firstMs }] in order; strays: total stray shots.
-export function axes(targets, strays, mode) {
+// longestStreak: the game's own count (clean hits in a row, broken by stray
+// shots too); when left out it's worked out from first-shot hits alone.
+export function axes(targets, strays, mode, longestStreak = null) {
   const n = targets.length;
   const firstHits = targets.filter(t => t.firstOk);
   const accuracy = n ? Math.round(100 * firstHits.length / n) : 0;
@@ -176,6 +179,7 @@ export function axes(targets, strays, mode) {
   }
   let longest = 0, run = 0;
   for (const t of targets) { run = t.firstOk ? run + 1 : 0; longest = Math.max(longest, run); }
+  if (longestStreak != null) longest = longestStreak;
   const streak = Math.min(100, Math.round(100 * longest / (mode === 'blitz' ? 15 : SCOPE.MISSION_TARGETS)));
   const focus = Math.max(0, 100 - 15 * strays);
   return { accuracy, speed, streak, focus, longest, avgMs: timed.length ? timed.reduce((a, t) => a + t.firstMs, 0) / timed.length : null };

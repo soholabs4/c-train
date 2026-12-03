@@ -134,6 +134,7 @@ export async function buildReport(data, { game = 'triage' } = {}) {
     lines.push(`Last run${when}: ${cap(sr.mode)} · ${head}  (Accuracy ${sr.accuracy} · Speed ${sr.speed} · Streak ${sr.streak} · Focus ${sr.focus})`);
     if (sr.misses && sr.misses.length) lines.push(`Missed: ${sr.misses.map(x => `${h(x.w)} (shot ${x.shot})`).join(' · ')}`);
     const sb = ['mission', 'blitz'].filter(k => m.bests[`scope-${k}`] != null).map(k => `${k} ${m.bests[`scope-${k}`]}`);
+    if (m.bests['scope-streak'] != null) sb.push(`streak ${m.bests['scope-streak']}`);
     if (sb.length) lines.push(`Scope bests: ${sb.join(' · ')}`);
   }
   lines.push(`Stage ${s.stage} of ${stageCount}: ${stageTitle} (auto-unlock ${s.autoUnlock ? 'on' : 'off'}) · ${seen} / ${ids.length} words seen`);

@@ -13,6 +13,23 @@ const BAD = '#ff6b6b';
 const INK = '#1b1f24';
 const HAN_FONT = '"Noto Sans SC", "PingFang SC", "Hiragino Sans GB", sans-serif';
 
+// Confetti colours by streak tier (see tierOf)
+const PALETTES = [
+  [ACCENT, '#ffffff', '#bdf0ff', '#8fe3f7'],                                    // 1–2 hits
+  [ACCENT, '#ffffff', '#bdf0ff', '#a98fe0', '#e88fb4'],                         // 3–5
+  ['#ffd75e', '#f0b85a', '#fff3c4', '#ffffff', ACCENT],                         // 6–9 gold
+  ['#ff6b6b', '#f0b85a', '#ffd75e', '#8fbf8a', ACCENT, '#6aa5e8', '#a98fe0'],   // 10+ rainbow
+];
+const STREAK_CAP = 12;      // effects stop growing here so the field stays readable
+const MAX_PARTICLES = 420;
+
+export function tierOf(streak) {
+  if (streak >= 10) return 3;
+  if (streak >= 6) return 2;
+  if (streak >= 3) return 1;
+  return 0;
+}
+
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 
@@ -27,6 +44,11 @@ export class Field {
     this.figs = [];
     this.floats = [];
     this.dots = [];
+    this.parts = [];   // confetti pieces and sparkle stars
+    this.fx = [];      // rings, flashes and popping word cards
+    this.banners = []; // big streak text
+    this.shakeUntil = -1;
+    this.shakeAmp = 0;
     this.t = 0;
     this.levelSpeed = 1;
     this.shockUntil = -1;
@@ -174,10 +196,70 @@ export class Field {
 
   // --- events from the game ---
 
-  hit(f) {
-    f.splat = { color: ACCENT, t: this.t, x: rand(-0.2, 0.2), y: rand(-0.15, 0.15) };
-    f.hopUntil = this.t + 0.4;
-    setTimeout(() => this.leave(f, true), 250);
+  // Correct hit: the word card pops in a plume of confetti and the figure
+  // vanishes. `streak` (hits in a row, including this one) scales the effect
+  // from 3 up to STREAK_CAP. Returns the card centre for follow-up text.
+  hit(f, streak = 1) {
+    const g = this.geom(f);
+    const x = f.x, y = g.cardTop + g.cardH / 2;
+    const tier = tierOf(streak);
+    const power = streak >= 3 ? Math.min(streak, STREAK_CAP) - 2 : 0; // 0, then 1..10
+    const scale = 1 + power * 0.09;
+    const colors = [...PALETTES[tier], f.color];
+
+    f.dead = true; // the figure vanishes in the burst
+    f.leaving = true;
+    this.fx.push({ type: 'card', x, y, w: g.cardW, h: g.cardH, font: g.font, hanzi: f.word.hanzi, t: this.t });
+    this.fx.push({ type: 'ring', x, y, r: g.cardW * 0.7 * scale, color: tier >= 2 ? '#ffd75e' : ACCENT, t: this.t, life: 0.45 });
+    if (tier >= 1) this.fx.push({ type: 'ring', x, y, r: g.cardW * 1.05 * scale, color: '#ffffff', t: this.t + 0.06, life: 0.5 });
+    if (tier >= 2) this.fx.push({ type: 'flash', x, y, r: g.cardW * 1.3 * scale, t: this.t, life: 0.25 });
+
+    let count = Math.round((28 + power * 12) * (this.reduced ? 0.4 : 1));
+    count = Math.min(count, MAX_PARTICLES - this.parts.length);
+    for (let i = 0; i < count; i++) {
+      const a = -Math.PI / 2 + rand(-1.15, 1.15);
+      const sp = rand(160, 380) * scale * (this.reduced ? 0.7 : 1);
+      this.parts.push({
+        x: x + rand(-g.cardW / 3, g.cardW / 3), y: y + rand(-g.cardH / 4, g.cardH / 4),
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        rot: rand(0, 6.28), vr: rand(-12, 12),
+        w: rand(4, 8) * (1 + power * 0.03), h: rand(7, 12) * (1 + power * 0.03),
+        flutter: rand(0, 6.28),
+        color: pick(colors), star: false,
+        t: this.t, life: rand(0.9, 1.4) + power * 0.03,
+      });
+    }
+    if (tier >= 3 && !this.reduced) {
+      for (let i = 0; i < 14; i++) {
+        const a = rand(0, 6.28), sp = rand(120, 300);
+        this.parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 80, rot: 0, vr: rand(-4, 4), w: rand(6, 10), h: 0,
+          flutter: 0, color: pick(['#ffffff', '#ffd75e']), star: true, t: this.t, life: rand(0.7, 1.1) });
+      }
+    }
+    if (tier >= 3 && !this.reduced) { this.shakeUntil = this.t + 0.3; this.shakeAmp = 4 + power * 0.4; }
+    return { x, top: g.cardTop, y };
+  }
+
+  // "3 IN A ROW" style banner that pops near the hit and floats up.
+  streakBanner(x, y, streak, label = '') {
+    const tier = tierOf(streak);
+    const color = ['#ffffff', ACCENT, '#ffd75e', '#ff9f5e'][tier];
+    let size = 22 + Math.min(streak, STREAK_CAP) * 1.6;
+    const text = `${streak} IN A ROW`;
+    // keep the whole banner on screen (mono font: ~0.6 em per character,
+    // and it pops in at 1.3× before settling)
+    size = Math.min(size, (this.w - 24) / (text.length * 0.6 * 1.3));
+    const half = (text.length * size * 0.6 * 1.3) / 2;
+    x = Math.max(half + 12, Math.min(this.w - half - 12, x));
+    y = Math.max(size + 20, y);
+    this.banners = this.banners.filter(b => b.quiet); // the newest streak replaces the last
+    this.banners.push({ x, y, text, label, size, color, t: this.t, life: 1.2 });
+  }
+
+  // quiet grey note when a streak of 3+ is lost
+  streakEnded(x, y, streak) {
+    x = Math.max(100, Math.min(this.w - 100, x));
+    this.banners.push({ x, y: Math.max(40, y - 30), text: `streak ${streak} ended`, label: '', size: 15, color: 'rgba(200,205,212,0.85)', t: this.t, life: 1.1, quiet: true });
   }
 
   wrong(f) {
@@ -317,6 +399,17 @@ export class Field {
       }
     }
     this.figs = this.figs.filter(f => !f.dead);
+    for (const p of this.parts) {
+      p.vy += (p.star ? 380 : 520) * dt;
+      p.vx *= 1 - 1.6 * dt;
+      p.vy *= 1 - (p.star ? 1.2 : 2.2) * dt;      // air drag: confetti floats down
+      p.x += (p.vx + (p.star ? 0 : Math.sin(this.t * 7 + p.flutter) * 30)) * dt;
+      p.y += p.vy * dt;
+      p.rot += p.vr * dt;
+    }
+    this.parts = this.parts.filter(p => this.t - p.t < p.life);
+    this.fx = this.fx.filter(e => this.t - e.t < (e.life || 0.6));
+    this.banners = this.banners.filter(b => this.t - b.t < b.life);
     this.floats = this.floats.filter(p => this.t - p.t < 0.9);
     this.dots = this.dots.filter(d => this.t - d.t < 1.5);
   }
@@ -331,9 +424,15 @@ export class Field {
     const { ctx } = this;
     if (!this.w) return;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    if (this.t < this.shakeUntil) {
+      const k = (this.shakeUntil - this.t) / 0.3;
+      ctx.translate(Math.sin(this.t * 70) * this.shakeAmp * k, Math.cos(this.t * 53) * this.shakeAmp * k);
+    }
     this.drawWorld(ctx);
     if (this.scope.visible) this.drawScope(ctx);
+    this.drawFx(ctx);
     this.drawFloats(ctx);
+    this.drawBanners(ctx);
   }
 
   drawWorld(ctx) {
@@ -530,6 +629,87 @@ export class Field {
     ctx.beginPath(); ctx.arc(x, y, 1.8, 0, 7); ctx.fill();
   }
 
+  // bursts draw on top of everything (and outside the scope's zoom), so the
+  // celebration is always fully visible
+  drawFx(ctx) {
+    for (const e of this.fx) {
+      const k = Math.max(0, (this.t - e.t) / (e.life || 0.6));
+      if (this.t < e.t) continue;
+      if (e.type === 'flash') {
+        const grd = ctx.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.r);
+        grd.addColorStop(0, `rgba(255,245,200,${0.55 * (1 - k)})`);
+        grd.addColorStop(1, 'rgba(255,245,200,0)');
+        ctx.fillStyle = grd;
+        ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, 7); ctx.fill();
+      } else if (e.type === 'ring') {
+        ctx.globalAlpha = 1 - k;
+        ctx.strokeStyle = e.color;
+        ctx.lineWidth = 4 * (1 - k) + 1;
+        ctx.beginPath(); ctx.arc(e.x, e.y, e.r * (0.3 + 0.7 * easeOut(k)), 0, 7); ctx.stroke();
+        ctx.globalAlpha = 1;
+      } else if (e.type === 'card') {
+        // the card swells, flashes white and fades, characters last to go
+        const sc = 1 + 0.75 * easeOut(Math.min(1, k * 1.4));
+        ctx.save();
+        ctx.translate(e.x, e.y);
+        ctx.scale(sc, sc);
+        ctx.globalAlpha = Math.max(0, 1 - k * 2.2);
+        ctx.fillStyle = '#ffffff';
+        roundRect(ctx, -e.w / 2, -e.h / 2, e.w, e.h, e.font * 0.22); ctx.fill();
+        ctx.globalAlpha = Math.max(0, 1 - k * 1.3);
+        ctx.fillStyle = k < 0.15 ? INK : ACCENT;
+        ctx.font = `400 ${e.font}px ${HAN_FONT}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(e.hanzi, 0, e.font * 0.04);
+        ctx.restore();
+        ctx.globalAlpha = 1;
+      }
+    }
+    for (const p of this.parts) {
+      const k = (this.t - p.t) / p.life;
+      ctx.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : 1;
+      ctx.fillStyle = p.color;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      if (p.star) {
+        star(ctx, p.w);
+      } else {
+        // paper confetti: squash one side to look like it's tumbling
+        ctx.scale(1, Math.abs(Math.cos(p.rot * 1.7)) * 0.8 + 0.2);
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      }
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  drawBanners(ctx) {
+    for (const b of this.banners) {
+      const k = (this.t - b.t) / b.life;
+      const pop = b.quiet ? 1 : k < 0.15 ? 1.3 - 0.3 * (k / 0.15) : 1; // pop in big, settle
+      const y = b.y - easeOut(k) * (b.quiet ? 24 : 44);
+      ctx.globalAlpha = k > 0.65 ? (1 - k) / 0.35 : 1;
+      ctx.save();
+      ctx.translate(b.x, y);
+      ctx.scale(pop, pop);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `${b.quiet ? 400 : 700} ${b.size}px "JetBrains Mono", ui-monospace, monospace`;
+      if (!b.quiet) { ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(13,16,20,0.85)'; ctx.strokeText(b.text, 0, 0); }
+      ctx.fillStyle = b.color;
+      ctx.fillText(b.text, 0, 0);
+      if (b.label) {
+        ctx.font = `700 ${Math.round(b.size * 0.62)}px "JetBrains Mono", ui-monospace, monospace`;
+        ctx.strokeText(b.label, 0, b.size * 0.95);
+        ctx.fillText(b.label, 0, b.size * 0.95);
+      }
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+
   drawFloats(ctx) {
     for (const p of this.floats) {
       const k = (this.t - p.t) / 0.9;
@@ -542,6 +722,19 @@ export class Field {
       ctx.globalAlpha = 1;
     }
   }
+}
+
+function easeOut(k) { return 1 - (1 - k) * (1 - k); }
+
+function star(ctx, r) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = i * Math.PI / 5 - Math.PI / 2;
+    const rr = i % 2 ? r * 0.42 : r;
+    ctx[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr);
+  }
+  ctx.closePath();
+  ctx.fill();
 }
 
 function roundRect(ctx, x, y, w, h, r) {

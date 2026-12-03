@@ -96,8 +96,11 @@ test('blitz points: bonus and streak multiplier', () => {
   assert.equal(S.blitzHitPoints(1500, 3), 225);
   assert.equal(S.blitzHitPoints(1500, 6), 300);
   assert.equal(S.blitzHitPoints(1500, 10), 450);
-  assert.equal(S.blitzRank(30), 'S');
-  assert.equal(S.blitzRank(7), 'F');
+  assert.equal(S.SCOPE.BLITZ_SECONDS, 90);
+  assert.equal(S.blitzRank(23), 'S');
+  assert.equal(S.blitzRank(22), 'A');
+  assert.equal(S.blitzRank(6), 'D');
+  assert.equal(S.blitzRank(5), 'F');
 });
 
 test('axes: accuracy, speed scaled by accuracy, streak, focus', () => {
@@ -129,4 +132,25 @@ test('only counted scope misses send a word to Hard', () => {
   assert.equal(P.state('x').box, 3, 'blitz miss (not counted) leaves the box alone');
   P.logAttempt({ w: 'x', g: 'scope', d: 'p2h', ok: false, ms: 900, run: 'm1', counted: true, t: Date.now() });
   assert.equal(P.state('x').box, 1, 'mission first-shot miss sends it to Hard');
+});
+
+test('axes: streak axis can use the game\'s own count (strays break it)', () => {
+  const t = Array.from({ length: 10 }, () => ({ firstOk: true, firstMs: 2000 }));
+  assert.equal(S.axes(t, 1, 'mission').longest, 10);
+  const a = S.axes(t, 1, 'mission', 6);
+  assert.equal(a.longest, 6);
+  assert.equal(a.streak, 60);
+});
+
+test('best streak is kept across scope runs', () => {
+  const run = { mode: 'mission', score: 80, accuracy: 80, speed: 80, streak: 50, focus: 100, durationSec: 60 };
+  let r = P.recordScopeRun({ ...run, longest: 5 });
+  assert.equal(r.streakBest, true);
+  assert.equal(r.prevStreak, null);
+  r = P.recordScopeRun({ ...run, longest: 4 });
+  assert.equal(r.streakBest, false);
+  r = P.recordScopeRun({ ...run, mode: 'blitz', longest: 9 });
+  assert.equal(r.streakBest, true);
+  assert.equal(r.prevStreak, 5);
+  assert.equal(P.meta().bests['scope-streak'], 9);
 });

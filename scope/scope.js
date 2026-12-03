@@ -42,7 +42,18 @@ function initAudio() {
   if (audio || !prefs().sound) return;
   try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch { audio = null; }
 }
-function sfx(name) {
+// hit sound: rises one semitone per hit in a row (from the 2nd), up to an octave;
+// a quick sparkle arpeggio at 3 and 6 in a row, then every other hit from 10 (10, 12, 14…)
+function hitSound(streak) {
+  if (!audio || !prefs().sound) return;
+  const up = Math.pow(2, Math.min(Math.max(streak - 1, 0), 12) / 12);
+  sfx('pop', up);
+  if (streak === 3 || streak === 6 || (streak >= 10 && streak % 2 === 0)) {
+    [1, 1.25, 1.5, 2].forEach((m, i) => setTimeout(() => sfx('chime', up * m), 70 + i * 60));
+  }
+}
+
+function sfx(name, pitch = 1) {
   if (!audio || !prefs().sound) return;
   if (audio.state === 'suspended') audio.resume();
   const t = audio.currentTime;
@@ -51,7 +62,8 @@ function sfx(name) {
   o.connect(v); v.connect(audio.destination);
   const env = (peak, dur) => { v.gain.setValueAtTime(peak, t); v.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.start(t); o.stop(t + dur); };
   if (name === 'pew') { o.type = 'square'; o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(260, t + 0.09); env(0.05, 0.1); }
-  else if (name === 'pop') { o.type = 'sine'; o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(1400, t + 0.12); env(0.18, 0.16); }
+  else if (name === 'pop') { o.type = 'sine'; o.frequency.setValueAtTime(520 * pitch, t); o.frequency.exponentialRampToValueAtTime(1400 * pitch, t + 0.12); env(0.18, 0.16); }
+  else if (name === 'chime') { o.type = 'triangle'; o.frequency.setValueAtTime(880 * pitch, t); env(0.08, 0.18); }
   else if (name === 'boing') { o.type = 'triangle'; o.frequency.setValueAtTime(240, t); o.frequency.exponentialRampToValueAtTime(90, t + 0.35); env(0.2, 0.4); }
   else if (name === 'tick') { o.type = 'sine'; o.frequency.setValueAtTime(880, t); env(0.12, 0.08); }
   else if (name === 'go') { o.type = 'sine'; o.frequency.setValueAtTime(1320, t); env(0.14, 0.2); }
@@ -81,6 +93,8 @@ function poolLabel() {
   return `pool: ${range} · ${words.length} words${hard ? ` · ${hard} hard` : ''}`;
 }
 
+function clock(secs) { return `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`; }
+
 function renderHome() {
   shell.setMode('');
   document.body.classList.remove('playing');
@@ -96,7 +110,7 @@ function renderHome() {
         <span class="best">${bm == null ? '' : `${bm} ${E.rankFor(bm)}`}</span>
       </button>
       <button class="row-btn mode-btn" data-mode="blitz">
-        <span class="play">▶</span><span class="name">Blitz</span><span class="count">2:00</span>
+        <span class="play">▶</span><span class="name">Blitz</span><span class="count">${clock(SCOPE.BLITZ_SECONDS)}</span>
         <span class="best">${bb == null ? '' : `${bb.toLocaleString()}`}</span>
       </button>
     </div>
@@ -156,6 +170,7 @@ async function start(mode) {
     score: 0,
     found: 0,
     streak: 0,
+    bestStreak: 0,
     strays: 0,
     misses: [],
     lockUntil: 0,
@@ -375,9 +390,9 @@ function shoot(x, y) {
     field.shock();
     sfx('boing');
     buzz([30, 40, 30]);
+    breakStreak(x, y);
     if (g.mode === 'blitz') {
       g.score = Math.max(0, g.score + SCOPE.BLITZ_STRAY);
-      g.streak = 0;
       field.floatText(x, y - 10, `${SCOPE.BLITZ_STRAY}`, '#ff6b6b');
     } else {
       field.floatText(x, y - 10, 'miss', '#ff6b6b');
@@ -398,22 +413,26 @@ function shoot(x, y) {
 
   if (w.isTarget) {
     if (first) { t.firstOk = true; t.firstMs = ms; }
+    // a streak is clean shooting: first-shot hits with no misses in between
+    // (wrong and stray shots already reset it)
+    g.streak = first ? g.streak + 1 : 0;
+    g.bestStreak = Math.max(g.bestStreak, g.streak);
     let pts;
     if (g.mode === 'mission') {
       pts = E.missionTargetPoints({ wrong: t.wrong, ms: first ? ms : null, assisted: t.assisted, strays: t.strays });
       t.points = pts;
     } else {
-      g.streak++;
       g.found++;
       pts = E.blitzHitPoints(ms, g.streak);
       g.score += pts;
     }
-    if (g.mode === 'mission') g.streak = first ? g.streak + 1 : 0;
-    field.hit(f);
-    field.floatText(f.x, g2.cardTop - 8, `+${pts}`);
-    sfx('pop');
-    buzz(15);
+    const at = field.hit(f, g.streak);
+    field.floatText(at.x, at.top - 14, `+${pts}`);
+    if (g.streak >= 3) field.streakBanner(at.x, at.y, g.streak, streakLabel(g.streak));
+    hitSound(g.streak);
+    buzz(g.streak >= 3 ? [15, 30, 15] : 15);
     updateHud();
+    if (g.streak >= 2) bumpStreak();
     g.betweenTargets = true;
     setTimeout(() => { if (!g) return; g.betweenTargets = false; nextTarget(); }, g.mode === 'mission' ? 750 : 280);
     return;
@@ -424,7 +443,7 @@ function shoot(x, y) {
   t.wrong++;
   g.misses.push({ w: t.id, shot: w.hanzi });
   g.lockUntil = now + SCOPE.RECHAMBER_MS;
-  g.streak = 0;
+  breakStreak(f.x, g2.cardTop);
   field.wrong(f);
   field.shock();
   sfx('boing');
@@ -438,6 +457,24 @@ function shoot(x, y) {
     showCompare(w, t.word);
   }
   updateHud();
+}
+
+function streakLabel(streak) {
+  const word = { 3: 'NICE!', 6: 'ON FIRE!', 10: 'UNSTOPPABLE!' }[streak] || '';
+  const mult = g.mode === 'blitz' ? E.multiplier(streak) : 1;
+  const bonus = mult > 1 && E.multiplier(streak - 1) !== mult ? `×${mult}` : '';
+  return [word, bonus].filter(Boolean).join(' · ');
+}
+
+function breakStreak(x, y) {
+  if (g.streak >= 3) field.streakEnded(x, y, g.streak);
+  g.streak = 0;
+}
+
+function bumpStreak() {
+  const el = document.getElementById('hudStreak');
+  if (!el) return;
+  el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
 }
 
 function toast(text) {
@@ -521,7 +558,7 @@ function finish() {
   const run = g;
   // the Blitz target on screen at time-up only counts if he shot at it
   const targets = run.targets.filter(t => t.shots > 0 || run.mode === 'mission');
-  const ax = E.axes(targets, run.strays, run.mode);
+  const ax = E.axes(targets, run.strays, run.mode, run.bestStreak);
   const score = run.mode === 'mission' ? missionScore() : run.score;
   const rank = run.mode === 'mission' ? E.rankFor(score) : E.blitzRank(run.found);
   const seen = new Set();
@@ -534,18 +571,18 @@ function finish() {
     durationSec: Math.round((Date.now() - run.startT) / 1000),
     misses: misses.slice(0, 20),
   };
-  const { isBest, prevBest } = P.recordScopeRun(rec);
+  const { isBest, prevBest, streakBest, prevStreak } = P.recordScopeRun(rec);
   P.maybeCompact();
   B.buildReport(D, { game: 'scope' }).then(r => B.autoSend(r.fields)).catch(e => console.warn('backup failed', e));
   setTimeout(() => {
     field?.stop();
     field = null;
     g = null;
-    renderResults(rec, isBest && prevBest != null);
+    renderResults(rec, isBest && prevBest != null, streakBest && prevStreak != null && rec.longest >= 3);
   }, run.mode === 'blitz' ? 600 : 500);
 }
 
-function renderResults(rec, newBest) {
+function renderResults(rec, newBest, newBestStreak) {
   document.body.classList.remove('playing');
   shell.setMode(rec.mode);
   const secs = ms => (ms == null ? '–' : (ms / 1000).toFixed(1));
@@ -557,7 +594,9 @@ function renderResults(rec, newBest) {
     <div class="score-head"><span class="label">${rec.mode} run</span></div>
     <div class="big"><span class="num">${blitz ? rec.found : rec.score}</span><span class="rank">${rec.rank}</span></div>
     ${blitz ? `<div class="score-sub">words found · ${rec.score.toLocaleString()} pts</div>` : ''}
-    ${newBest ? '<div class="new-best">NEW BEST</div>' : '<div style="height:10px"></div>'}
+    ${newBest ? '<div class="new-best">NEW BEST</div>' : ''}
+    ${newBestStreak ? `<div class="new-best">NEW BEST STREAK · ${rec.longest} IN A ROW</div>` : ''}
+    ${newBest || newBestStreak ? '' : '<div style="height:10px"></div>'}
     ${radar({ Accuracy: rec.accuracy, Speed: rec.speed, Focus: rec.focus, Streak: rec.streak })}
     <div class="rows">
       ${row('🎯', 'Accuracy', `${rec.firstHits}/${rec.targets} first shot`, rec.accuracy)}

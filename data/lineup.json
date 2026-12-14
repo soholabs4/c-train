@@ -1,0 +1,1218 @@
+{
+ "notes": "Built by tools/build-lineup.py. Edit that script, not this file. Parts are combined by lineup/engine.js; each part needs a fluent check.",
+ "people": [
+  {
+   "id": "s01_wo",
+   "en": "I",
+   "person": 1,
+   "plural": false,
+   "q": false
+  },
+  {
+   "id": "s01_ni",
+   "en": "you",
+   "person": 2,
+   "plural": false,
+   "q": true
+  },
+  {
+   "id": "s01_ta_he",
+   "en": "he",
+   "person": 3,
+   "plural": false,
+   "q": true
+  },
+  {
+   "id": "s01_ta_she",
+   "en": "she",
+   "person": 3,
+   "plural": false,
+   "q": true
+  },
+  {
+   "id": "s01_women",
+   "en": "we",
+   "person": 1,
+   "plural": true,
+   "q": false
+  },
+  {
+   "id": "s01_nimen",
+   "en": "you all",
+   "person": 2,
+   "plural": true,
+   "q": true
+  },
+  {
+   "id": "s01_tamen",
+   "en": "they",
+   "person": 3,
+   "plural": true,
+   "q": true
+  },
+  {
+   "id": "s01_laoshi",
+   "en": "the teacher",
+   "person": 3,
+   "plural": false,
+   "q": true
+  },
+  {
+   "id": "s02_baba",
+   "en": "Dad",
+   "person": 3,
+   "plural": false,
+   "q": true
+  },
+  {
+   "id": "s02_mama",
+   "en": "Mom",
+   "person": 3,
+   "plural": false,
+   "q": true
+  },
+  {
+   "id": "s02_gege",
+   "en": "my older brother",
+   "person": 3,
+   "plural": false,
+   "q": false
+  },
+  {
+   "id": "s02_jiejie",
+   "en": "my older sister",
+   "person": 3,
+   "plural": false,
+   "q": false
+  },
+  {
+   "id": "s02_didi",
+   "en": "my younger brother",
+   "person": 3,
+   "plural": false,
+   "q": false
+  },
+  {
+   "id": "s02_meimei",
+   "en": "my younger sister",
+   "person": 3,
+   "plural": false,
+   "q": false
+  },
+  {
+   "id": "s02_yeye",
+   "en": "Grandpa",
+   "person": 3,
+   "plural": false,
+   "q": true
+  },
+  {
+   "id": "s02_nainai",
+   "en": "Grandma",
+   "person": 3,
+   "plural": false,
+   "q": true
+  }
+ ],
+ "verbPhrases": [
+  {
+   "id": "vp_chi_zaofan",
+   "verb": "s03_chi",
+   "object": "s03_zaofan",
+   "en": {
+    "base": "eat breakfast",
+    "s": "eats breakfast",
+    "past": "ate breakfast",
+    "ing": "eating breakfast"
+   },
+   "flags": [],
+   "group": "s03_chi"
+  },
+  {
+   "id": "vp_chi_wufan",
+   "verb": "s03_chi",
+   "object": "s03_wufan",
+   "en": {
+    "base": "eat lunch",
+    "s": "eats lunch",
+    "past": "ate lunch",
+    "ing": "eating lunch"
+   },
+   "flags": [],
+   "group": "s03_chi"
+  },
+  {
+   "id": "vp_chi_wanfan",
+   "verb": "s03_chi",
+   "object": "s03_wanfan",
+   "en": {
+    "base": "eat dinner",
+    "s": "eats dinner",
+    "past": "ate dinner",
+    "ing": "eating dinner"
+   },
+   "flags": [],
+   "group": "s03_chi"
+  },
+  {
+   "id": "vp_chi_niurou",
+   "verb": "s03_chi",
+   "object": "s03_niurou",
+   "en": {
+    "base": "eat beef",
+    "s": "eats beef",
+    "past": "ate beef",
+    "ing": "eating beef"
+   },
+   "flags": [],
+   "group": "s03_chi"
+  },
+  {
+   "id": "vp_chi_jirou",
+   "verb": "s03_chi",
+   "object": "s03_jirou",
+   "en": {
+    "base": "eat chicken",
+    "s": "eats chicken",
+    "past": "ate chicken",
+    "ing": "eating chicken"
+   },
+   "flags": [],
+   "group": "s03_chi"
+  },
+  {
+   "id": "vp_chi_rou",
+   "verb": "s03_chi",
+   "object": "s03_rou",
+   "en": {
+    "base": "eat meat",
+    "s": "eats meat",
+    "past": "ate meat",
+    "ing": "eating meat"
+   },
+   "flags": [],
+   "group": "s03_chi"
+  },
+  {
+   "id": "vp_chi_jidan",
+   "verb": "s03_chi",
+   "object": "s03_jidan",
+   "en": {
+    "base": "eat eggs",
+    "s": "eats eggs",
+    "past": "ate eggs",
+    "ing": "eating eggs"
+   },
+   "flags": [],
+   "group": "s03_chi"
+  },
+  {
+   "id": "vp_chi_pingguo",
+   "verb": "s03_chi",
+   "object": "s03_pingguo",
+   "en": {
+    "base": "eat apples",
+    "s": "eats apples",
+    "past": "ate apples",
+    "ing": "eating apples"
+   },
+   "flags": [],
+   "group": "s03_chi"
+  },
+  {
+   "id": "vp_chi_shuiguo",
+   "verb": "s03_chi",
+   "object": "s03_shuiguo",
+   "en": {
+    "base": "eat fruit",
+    "s": "eats fruit",
+    "past": "ate fruit",
+    "ing": "eating fruit"
+   },
+   "flags": [],
+   "group": "s03_chi"
+  },
+  {
+   "id": "vp_chi_mian",
+   "verb": "s03_chi",
+   "object": "s03_mian",
+   "en": {
+    "base": "eat noodles",
+    "s": "eats noodles",
+    "past": "ate noodles",
+    "ing": "eating noodles"
+   },
+   "flags": [],
+   "group": "s03_chi"
+  },
+  {
+   "id": "vp_chi_mianbao",
+   "verb": "s03_chi",
+   "object": "s03_mianbao",
+   "en": {
+    "base": "eat bread",
+    "s": "eats bread",
+    "past": "ate bread",
+    "ing": "eating bread"
+   },
+   "flags": [],
+   "group": "s03_chi"
+  },
+  {
+   "id": "vp_he_shui",
+   "verb": "s03_he",
+   "object": "s03_shui",
+   "en": {
+    "base": "drink water",
+    "s": "drinks water",
+    "past": "drank water",
+    "ing": "drinking water"
+   },
+   "flags": [],
+   "group": "s03_he"
+  },
+  {
+   "id": "vp_he_cha",
+   "verb": "s03_he",
+   "object": "s03_cha",
+   "en": {
+    "base": "drink tea",
+    "s": "drinks tea",
+    "past": "drank tea",
+    "ing": "drinking tea"
+   },
+   "flags": [],
+   "group": "s03_he"
+  },
+  {
+   "id": "vp_he_kafei",
+   "verb": "s03_he",
+   "object": "s03_kafei",
+   "en": {
+    "base": "drink coffee",
+    "s": "drinks coffee",
+    "past": "drank coffee",
+    "ing": "drinking coffee"
+   },
+   "flags": [],
+   "group": "s03_he"
+  },
+  {
+   "id": "vp_kan_dianshi",
+   "verb": "s04_kan",
+   "object": "s04_dianshi",
+   "en": {
+    "base": "watch TV",
+    "s": "watches TV",
+    "past": "watched TV",
+    "ing": "watching TV"
+   },
+   "flags": [],
+   "group": "s04_kan"
+  },
+  {
+   "id": "vp_kan_dianying",
+   "verb": "s04_kan",
+   "object": "s04_dianying",
+   "en": {
+    "base": "watch a movie",
+    "s": "watches a movie",
+    "past": "watched a movie",
+    "ing": "watching a movie"
+   },
+   "flags": [],
+   "group": "s04_kan"
+  },
+  {
+   "id": "vp_ting_yinyue",
+   "verb": "s04_ting",
+   "object": "s04_yinyue",
+   "en": {
+    "base": "listen to music",
+    "s": "listens to music",
+    "past": "listened to music",
+    "ing": "listening to music"
+   },
+   "flags": [],
+   "group": "s04_ting"
+  },
+  {
+   "id": "vp_ting_ge",
+   "verb": "s04_ting",
+   "object": "s04_ge",
+   "en": {
+    "base": "listen to songs",
+    "s": "listens to songs",
+    "past": "listened to songs",
+    "ing": "listening to songs"
+   },
+   "flags": [],
+   "group": "s04_ting"
+  },
+  {
+   "id": "vp_da_lanqiu",
+   "verb": "s04_da",
+   "object": "s04_lanqiu",
+   "en": {
+    "base": "play basketball",
+    "s": "plays basketball",
+    "past": "played basketball",
+    "ing": "playing basketball"
+   },
+   "flags": [],
+   "group": "ball"
+  },
+  {
+   "id": "vp_da_wangqiu",
+   "verb": "s04_da",
+   "object": "s04_wangqiu",
+   "en": {
+    "base": "play tennis",
+    "s": "plays tennis",
+    "past": "played tennis",
+    "ing": "playing tennis"
+   },
+   "flags": [],
+   "group": "ball"
+  },
+  {
+   "id": "vp_ti_zuqiu",
+   "verb": "s04_ti",
+   "object": "s04_zuqiu",
+   "en": {
+    "base": "play soccer",
+    "s": "plays soccer",
+    "past": "played soccer",
+    "ing": "playing soccer"
+   },
+   "flags": [],
+   "group": "ball"
+  },
+  {
+   "id": "vp_xihuan_lanqiu",
+   "verb": "s04_xihuan",
+   "object": "s04_lanqiu",
+   "en": {
+    "base": "like basketball",
+    "s": "likes basketball",
+    "past": "liked basketball",
+    "ing": "liking basketball"
+   },
+   "flags": [
+    "stative"
+   ],
+   "group": "s04_xihuan"
+  },
+  {
+   "id": "vp_xihuan_zuqiu",
+   "verb": "s04_xihuan",
+   "object": "s04_zuqiu",
+   "en": {
+    "base": "like soccer",
+    "s": "likes soccer",
+    "past": "liked soccer",
+    "ing": "liking soccer"
+   },
+   "flags": [
+    "stative"
+   ],
+   "group": "s04_xihuan"
+  },
+  {
+   "id": "vp_xihuan_wangqiu",
+   "verb": "s04_xihuan",
+   "object": "s04_wangqiu",
+   "en": {
+    "base": "like tennis",
+    "s": "likes tennis",
+    "past": "liked tennis",
+    "ing": "liking tennis"
+   },
+   "flags": [
+    "stative"
+   ],
+   "group": "s04_xihuan"
+  },
+  {
+   "id": "vp_xihuan_yinyue",
+   "verb": "s04_xihuan",
+   "object": "s04_yinyue",
+   "en": {
+    "base": "like music",
+    "s": "likes music",
+    "past": "liked music",
+    "ing": "liking music"
+   },
+   "flags": [
+    "stative"
+   ],
+   "group": "s04_xihuan"
+  },
+  {
+   "id": "vp_xihuan_dianying",
+   "verb": "s04_xihuan",
+   "object": "s04_dianying",
+   "en": {
+    "base": "like movies",
+    "s": "likes movies",
+    "past": "liked movies",
+    "ing": "liking movies"
+   },
+   "flags": [
+    "stative"
+   ],
+   "group": "s04_xihuan"
+  },
+  {
+   "id": "vp_xihuan_cha",
+   "verb": "s04_xihuan",
+   "object": "s03_cha",
+   "en": {
+    "base": "like tea",
+    "s": "likes tea",
+    "past": "liked tea",
+    "ing": "liking tea"
+   },
+   "flags": [
+    "stative"
+   ],
+   "group": "s04_xihuan"
+  },
+  {
+   "id": "vp_xihuan_kafei",
+   "verb": "s04_xihuan",
+   "object": "s03_kafei",
+   "en": {
+    "base": "like coffee",
+    "s": "likes coffee",
+    "past": "liked coffee",
+    "ing": "liking coffee"
+   },
+   "flags": [
+    "stative"
+   ],
+   "group": "s04_xihuan"
+  },
+  {
+   "id": "vp_xihuan_pingguo",
+   "verb": "s04_xihuan",
+   "object": "s03_pingguo",
+   "en": {
+    "base": "like apples",
+    "s": "likes apples",
+    "past": "liked apples",
+    "ing": "liking apples"
+   },
+   "flags": [
+    "stative"
+   ],
+   "group": "s04_xihuan"
+  },
+  {
+   "id": "vp_xihuan_shuiguo",
+   "verb": "s04_xihuan",
+   "object": "s03_shuiguo",
+   "en": {
+    "base": "like fruit",
+    "s": "likes fruit",
+    "past": "liked fruit",
+    "ing": "liking fruit"
+   },
+   "flags": [
+    "stative"
+   ],
+   "group": "s04_xihuan"
+  },
+  {
+   "id": "vp_xihuan_mian",
+   "verb": "s04_xihuan",
+   "object": "s03_mian",
+   "en": {
+    "base": "like noodles",
+    "s": "likes noodles",
+    "past": "liked noodles",
+    "ing": "liking noodles"
+   },
+   "flags": [
+    "stative"
+   ],
+   "group": "s04_xihuan"
+  },
+  {
+   "id": "vp_xihuan_zhongguo",
+   "verb": "s04_xihuan",
+   "object": "s01_zhongguo",
+   "en": {
+    "base": "like China",
+    "s": "likes China",
+    "past": "liked China",
+    "ing": "liking China"
+   },
+   "flags": [
+    "stative"
+   ],
+   "group": "s04_xihuan"
+  },
+  {
+   "id": "vp_you_gege",
+   "verb": "s04_you",
+   "object": "s02_gege",
+   "en": {
+    "base": "have an older brother",
+    "s": "has an older brother",
+    "past": "had an older brother",
+    "ing": "having an older brother"
+   },
+   "flags": [
+    "stative",
+    "nobu"
+   ],
+   "group": "s04_you"
+  },
+  {
+   "id": "vp_you_jiejie",
+   "verb": "s04_you",
+   "object": "s02_jiejie",
+   "en": {
+    "base": "have an older sister",
+    "s": "has an older sister",
+    "past": "had an older sister",
+    "ing": "having an older sister"
+   },
+   "flags": [
+    "stative",
+    "nobu"
+   ],
+   "group": "s04_you"
+  },
+  {
+   "id": "vp_you_didi",
+   "verb": "s04_you",
+   "object": "s02_didi",
+   "en": {
+    "base": "have a younger brother",
+    "s": "has a younger brother",
+    "past": "had a younger brother",
+    "ing": "having a younger brother"
+   },
+   "flags": [
+    "stative",
+    "nobu"
+   ],
+   "group": "s04_you"
+  },
+  {
+   "id": "vp_you_meimei",
+   "verb": "s04_you",
+   "object": "s02_meimei",
+   "en": {
+    "base": "have a younger sister",
+    "s": "has a younger sister",
+    "past": "had a younger sister",
+    "ing": "having a younger sister"
+   },
+   "flags": [
+    "stative",
+    "nobu"
+   ],
+   "group": "s04_you"
+  },
+  {
+   "id": "vp_you_erzi",
+   "verb": "s04_you",
+   "object": "s02_erzi",
+   "en": {
+    "base": "have a son",
+    "s": "has a son",
+    "past": "had a son",
+    "ing": "having a son"
+   },
+   "flags": [
+    "stative",
+    "nobu"
+   ],
+   "group": "s04_you"
+  },
+  {
+   "id": "vp_you_nuer",
+   "verb": "s04_you",
+   "object": "s02_nuer",
+   "en": {
+    "base": "have a daughter",
+    "s": "has a daughter",
+    "past": "had a daughter",
+    "ing": "having a daughter"
+   },
+   "flags": [
+    "stative",
+    "nobu"
+   ],
+   "group": "s04_you"
+  },
+  {
+   "id": "vp_you_dianshi",
+   "verb": "s04_you",
+   "object": "s04_dianshi",
+   "en": {
+    "base": "have a TV",
+    "s": "has a TV",
+    "past": "had a TV",
+    "ing": "having a TV"
+   },
+   "flags": [
+    "stative",
+    "nobu"
+   ],
+   "group": "s04_you"
+  },
+  {
+   "id": "vp_qu_zhongguo",
+   "verb": "s04_qu",
+   "object": "s01_zhongguo",
+   "en": {
+    "base": "go to China",
+    "s": "goes to China",
+    "past": "went to China",
+    "ing": "going to China"
+   },
+   "flags": [
+    "motion"
+   ],
+   "group": "s04_qu"
+  },
+  {
+   "id": "vp_qu_meiguo",
+   "verb": "s04_qu",
+   "object": "s01_meiguo",
+   "en": {
+    "base": "go to America",
+    "s": "goes to America",
+    "past": "went to America",
+    "ing": "going to America"
+   },
+   "flags": [
+    "motion"
+   ],
+   "group": "s04_qu"
+  },
+  {
+   "id": "vp_qu_yingguo",
+   "verb": "s04_qu",
+   "object": "s01_yingguo",
+   "en": {
+    "base": "go to Britain",
+    "s": "goes to Britain",
+    "past": "went to Britain",
+    "ing": "going to Britain"
+   },
+   "flags": [
+    "motion"
+   ],
+   "group": "s04_qu"
+  },
+  {
+   "id": "vp_qu_faguo",
+   "verb": "s04_qu",
+   "object": "s01_faguo",
+   "en": {
+    "base": "go to France",
+    "s": "goes to France",
+    "past": "went to France",
+    "ing": "going to France"
+   },
+   "flags": [
+    "motion"
+   ],
+   "group": "s04_qu"
+  },
+  {
+   "id": "vp_qu_riben",
+   "verb": "s04_qu",
+   "object": "s01_riben",
+   "en": {
+    "base": "go to Japan",
+    "s": "goes to Japan",
+    "past": "went to Japan",
+    "ing": "going to Japan"
+   },
+   "flags": [
+    "motion"
+   ],
+   "group": "s04_qu"
+  },
+  {
+   "id": "vp_hui_jia",
+   "verb": "s04_hui_back",
+   "object": "s02_jia",
+   "en": {
+    "base": "go home",
+    "s": "goes home",
+    "past": "went home",
+    "ing": "going home"
+   },
+   "flags": [
+    "motion"
+   ],
+   "group": "go"
+  },
+  {
+   "id": "vp_hui_zhongguo",
+   "verb": "s04_hui_back",
+   "object": "s01_zhongguo",
+   "en": {
+    "base": "go back to China",
+    "s": "goes back to China",
+    "past": "went back to China",
+    "ing": "going back to China"
+   },
+   "flags": [
+    "motion"
+   ],
+   "group": "go"
+  },
+  {
+   "id": "vp_wen_laoshi",
+   "verb": "s01_wen",
+   "object": "s01_laoshi",
+   "en": {
+    "base": "ask the teacher",
+    "s": "asks the teacher",
+    "past": "asked the teacher",
+    "ing": "asking the teacher"
+   },
+   "flags": [],
+   "group": "s01_wen"
+  },
+  {
+   "id": "vp_changge",
+   "verb": "s04_changge",
+   "object": null,
+   "en": {
+    "base": "sing",
+    "s": "sings",
+    "past": "sang",
+    "ing": "singing"
+   },
+   "flags": [],
+   "group": "act"
+  },
+  {
+   "id": "vp_tiaowu",
+   "verb": "s04_tiaowu",
+   "object": null,
+   "en": {
+    "base": "dance",
+    "s": "dances",
+    "past": "danced",
+    "ing": "dancing"
+   },
+   "flags": [],
+   "group": "act"
+  },
+  {
+   "id": "vp_youyong",
+   "verb": "s04_youyong",
+   "object": null,
+   "en": {
+    "base": "swim",
+    "s": "swims",
+    "past": "swam",
+    "ing": "swimming"
+   },
+   "flags": [],
+   "group": "act"
+  },
+  {
+   "id": "vp_paobu",
+   "verb": "s04_paobu",
+   "object": null,
+   "en": {
+    "base": "go running",
+    "s": "goes running",
+    "past": "went running",
+    "ing": "going running"
+   },
+   "flags": [],
+   "group": "act"
+  },
+  {
+   "id": "vp_kanshu",
+   "verb": "s04_kanshu",
+   "object": null,
+   "en": {
+    "base": "read",
+    "s": "reads",
+    "past": "read",
+    "ing": "reading"
+   },
+   "flags": [],
+   "group": "act"
+  },
+  {
+   "id": "vp_shangwang",
+   "verb": "s04_shangwang",
+   "object": null,
+   "en": {
+    "base": "go online",
+    "s": "goes online",
+    "past": "went online",
+    "ing": "going online"
+   },
+   "flags": [],
+   "group": "act"
+  },
+  {
+   "id": "vp_qichuang",
+   "verb": "s03_qichuang",
+   "object": null,
+   "en": {
+    "base": "get up",
+    "s": "gets up",
+    "past": "got up",
+    "ing": "getting up"
+   },
+   "flags": [],
+   "group": "day"
+  },
+  {
+   "id": "vp_shuijiao",
+   "verb": "s03_shuijiao",
+   "object": null,
+   "en": {
+    "base": "go to bed",
+    "s": "goes to bed",
+    "past": "went to bed",
+    "ing": "going to bed"
+   },
+   "flags": [],
+   "group": "day"
+  },
+  {
+   "id": "vp_xizao",
+   "verb": "s03_xizao",
+   "object": null,
+   "en": {
+    "base": "take a shower",
+    "s": "takes a shower",
+    "past": "took a shower",
+    "ing": "taking a shower"
+   },
+   "flags": [],
+   "group": "day"
+  }
+ ],
+ "times": [
+  {
+   "tiles": [
+    "s03_jintian"
+   ],
+   "en": "today",
+   "tense": "now"
+  },
+  {
+   "tiles": [
+    "s03_xianzai"
+   ],
+   "en": "now",
+   "tense": "now"
+  },
+  {
+   "tiles": [
+    "s03_mingtian"
+   ],
+   "en": "tomorrow",
+   "tense": "future"
+  },
+  {
+   "tiles": [
+    "s03_houtian"
+   ],
+   "en": "the day after tomorrow",
+   "tense": "future"
+  },
+  {
+   "tiles": [
+    "s03_zuotian"
+   ],
+   "en": "yesterday",
+   "tense": "past"
+  },
+  {
+   "tiles": [
+    "s03_qiantian"
+   ],
+   "en": "the day before yesterday",
+   "tense": "past"
+  },
+  {
+   "tiles": [
+    "s03_zaoshang"
+   ],
+   "en": "in the morning",
+   "tense": "habit"
+  },
+  {
+   "tiles": [
+    "s03_zhongwu"
+   ],
+   "en": "at noon",
+   "tense": "habit"
+  },
+  {
+   "tiles": [
+    "s03_xiawu"
+   ],
+   "en": "in the afternoon",
+   "tense": "habit"
+  },
+  {
+   "tiles": [
+    "s03_wanshang"
+   ],
+   "en": "in the evening",
+   "tense": "habit"
+  },
+  {
+   "tiles": [
+    "s02_mei",
+    "s03_tian"
+   ],
+   "en": "every day",
+   "tense": "habit"
+  }
+ ],
+ "places": [
+  {
+   "tiles": [
+    "s03_zai",
+    "s02_jia"
+   ],
+   "en": "at home"
+  },
+  {
+   "tiles": [
+    "s03_zai",
+    "s01_zhongguo"
+   ],
+   "en": "in China"
+  },
+  {
+   "tiles": [
+    "s03_zai",
+    "s01_meiguo"
+   ],
+   "en": "in America"
+  },
+  {
+   "tiles": [
+    "s03_zai",
+    "s01_yingguo"
+   ],
+   "en": "in Britain"
+  },
+  {
+   "tiles": [
+    "s03_zai",
+    "s01_faguo"
+   ],
+   "en": "in France"
+  },
+  {
+   "tiles": [
+    "s03_zai",
+    "s01_riben"
+   ],
+   "en": "in Japan"
+  }
+ ],
+ "extras": {
+  "want": {
+   "id": "s04_xiang",
+   "en": "would like to"
+  },
+  "not": {
+   "id": "s01_bu"
+  },
+  "also": {
+   "id": "s02_ye"
+  },
+  "all": {
+   "id": "s02_dou"
+  },
+  "ma": {
+   "id": "s04_ma"
+  },
+  "le": {
+   "id": "s04_le"
+  },
+  "decoys": {
+   "want": [
+    "s04_hui",
+    "s04_neng",
+    "s04_keyi"
+   ],
+   "adv": [
+    "s01_bu",
+    "s02_ye",
+    "s02_dou",
+    "s02_hai"
+   ],
+   "end": [
+    "s04_ma",
+    "s04_le",
+    "s04_ne",
+    "s04_ba"
+   ]
+  }
+ },
+ "patterns": [
+  {
+   "id": "basic",
+   "name": "Basic",
+   "roles": [
+    "who",
+    "does",
+    "what"
+   ],
+   "level": "rookie",
+   "example": "哥哥打篮球"
+  },
+  {
+   "id": "question",
+   "name": "Yes/no question",
+   "roles": [
+    "who",
+    "does",
+    "what",
+    "end"
+   ],
+   "level": "rookie",
+   "example": "你喜欢足球吗？"
+  },
+  {
+   "id": "when",
+   "name": "When",
+   "roles": [
+    "who",
+    "when",
+    "does",
+    "what"
+   ],
+   "level": "starter",
+   "example": "我明天看电影"
+  },
+  {
+   "id": "want",
+   "name": "Want to",
+   "roles": [
+    "who",
+    "want",
+    "does",
+    "what"
+   ],
+   "level": "starter",
+   "example": "妈妈想喝茶"
+  },
+  {
+   "id": "notalso",
+   "name": "Not / also / all",
+   "roles": [
+    "who",
+    "adv",
+    "does",
+    "what"
+   ],
+   "level": "starter",
+   "example": "他不喝咖啡"
+  },
+  {
+   "id": "done",
+   "name": "Done (了)",
+   "roles": [
+    "who",
+    "when",
+    "does",
+    "what",
+    "end"
+   ],
+   "level": "starter",
+   "example": "我昨天看电影了"
+  },
+  {
+   "id": "where",
+   "name": "Where",
+   "roles": [
+    "who",
+    "when",
+    "where",
+    "does",
+    "what"
+   ],
+   "level": "pro",
+   "example": "我今天在家看电视"
+  }
+ ],
+ "calls": {
+  "who": "WHO starts the sentence (only a WHEN word may come before it): 哥哥打篮球.",
+  "when": "WHEN comes right after WHO (or at the very start), before WHERE and the action: 我明天在家看电视.",
+  "want": "想 goes right before the action: 妈妈想喝茶.",
+  "adv": "不, 也 and 都 go right before the action: 他不喝咖啡.",
+  "where": "WHERE (在…) comes after WHEN and right before the action: 我明天在家看电视.",
+  "does": "The action comes after WHO, WHEN and WHERE, and before WHAT: 我喝茶.",
+  "what": "WHAT comes right after the action, like English: 妈妈喝茶.",
+  "end": "吗 and 了 go at the very end of the sentence: 你喜欢足球吗? · 我吃饭了."
+ },
+ "levels": [
+  {
+   "id": "rookie",
+   "name": "Rookie",
+   "patterns": [
+    "basic",
+    "question"
+   ],
+   "labels": "roles",
+   "colors": true
+  },
+  {
+   "id": "starter",
+   "name": "Starter",
+   "patterns": [
+    "basic",
+    "question",
+    "when",
+    "want",
+    "notalso",
+    "done"
+   ],
+   "labels": "roles"
+  },
+  {
+   "id": "pro",
+   "name": "Pro",
+   "patterns": [
+    "basic",
+    "question",
+    "when",
+    "want",
+    "notalso",
+    "done",
+    "where"
+   ],
+   "labels": "roles"
+  },
+  {
+   "id": "allstar",
+   "name": "All-Star",
+   "patterns": [
+    "basic",
+    "question",
+    "when",
+    "want",
+    "notalso",
+    "done",
+    "where"
+   ],
+   "labels": "none"
+  }
+ ]
+}

@@ -104,6 +104,7 @@ export function restoreLink(code) {
 // Builds the readable report + backup code. `data` comes from loadData().
 export async function buildReport(data, { game = 'triage' } = {}) {
   const scope = game === 'scope';
+  const lineup = game === 'lineup';
   const s = P.settings();
   const m = P.meta();
   const snap = P.snapshot();
@@ -119,14 +120,26 @@ export async function buildReport(data, { game = 'triage' } = {}) {
   const best = Math.max(...bestKeys.map(k => m.bests[k] ?? -1), -1);
   const run = scope ? null : m.lastRun;
   const sr = scope ? m.lastScope : null;
+  const lr = lineup ? m.lineup?.last || null : null;
   const stageCount = data.stages.length;
   const stageTitle = data.stages.find(x => x.stage === s.stage)?.title || '';
   const h = id => data.words[id]?.hanzi || id;
 
-  const lines = [`C Train · ${scope ? 'Scope & Strike' : 'Hanzi Triage'} · ${s.deviceName || 'unnamed device'} · ${fmtTime(Date.now())}`];
+  const lines = [`C Train · ${scope ? 'Scope & Strike' : lineup ? 'Mandarin Lineup' : 'Hanzi Triage'} · ${s.deviceName || 'unnamed device'} · ${fmtTime(Date.now())}`];
   if (run) {
     const when = P.dayNumber(run.t) === today ? '' : ` (${new Date(run.t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})`;
     lines.push(`Last run${when}: ${cap(run.mode)} · ${run.score} ${rankFor(run.score)}  (Sight ${run.sight} · Sound ${run.sound} · Speed ${run.speed} · Rematch ${run.rematch})`);
+  }
+  if (lr) {
+    const when = P.dayNumber(lr.t) === today ? '' : ` (${new Date(lr.t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})`;
+    lines.push(`Last season${when}: ${lr.levelName || cap(lr.level)} · ${lr.record} ${lr.rank}  (Order ${lr.order} · Words ${lr.words} · Clean ${lr.clean} · Pace ${lr.pace})`);
+    const fouls = [...(lr.fouls || []).map(f => `${f.label} ×${f.n}`), ...(lr.wrong || []).map(w => `wrong player ${w.got} (wanted ${w.wanted})`)];
+    if (fouls.length) lines.push(`Fouls: ${fouls.slice(0, 8).join(' · ')}`);
+    const boxName = ['new', 'Hard', 'Medium', 'Easy'];
+    const pats = Object.entries(m.lineup?.patterns || {}).map(([id, st]) => `${(lr.patternNames || {})[id] || id} ${boxName[st.box || 0]}`);
+    if (pats.length) lines.push(`Patterns: ${pats.join(' · ')}`);
+    const flags = (m.lineup?.flags || []).slice(-5);
+    if (flags.length) lines.push(`Flagged sentences: ${flags.map(f => `${f.hanzi} "${f.english}"`).join(' · ')}`);
   }
   if (sr) {
     const when = P.dayNumber(sr.t) === today ? '' : ` (${new Date(sr.t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})`;
@@ -163,12 +176,12 @@ export async function buildReport(data, { game = 'triage' } = {}) {
     sent_at: new Date().toISOString(),
     device: P.deviceLabel(s), // Sheet column: "Leo's iPhone (k3x9qa)"
     game,
-    mode: (sr || run)?.mode || '',
-    score: (sr || run)?.score ?? '',
-    rank: sr ? sr.rank : run ? rankFor(run.score) : '',
+    mode: lr ? lr.level : (sr || run)?.mode || '',
+    score: (lr || sr || run)?.score ?? '',
+    rank: lr ? lr.rank : sr ? sr.rank : run ? rankFor(run.score) : '',
     sight: run?.sight ?? '',
     sound: run?.sound ?? '',
-    speed: (sr || run)?.speed ?? '',
+    speed: lr ? lr.pace : (sr || run)?.speed ?? '',
     rematch: run?.rematch ?? '',
     stage: s.stage,
     hard: counts[1],

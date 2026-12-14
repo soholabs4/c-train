@@ -91,7 +91,7 @@ export function saveSettings(patch) {
 }
 
 export function meta() {
-  return { bests: {}, days: [], runs: [], lastRun: null, lastScope: null, restoredAt: null, unlockNotice: null, ...(read(KEYS.meta, null) || {}) };
+  return { bests: {}, days: [], runs: [], lastRun: null, lastScope: null, lineup: null, restoredAt: null, unlockNotice: null, ...(read(KEYS.meta, null) || {}) };
 }
 
 export function saveMeta(m) { write(KEYS.meta, m); }
@@ -298,6 +298,63 @@ export function recordScopeRun(run) {
 
 // --- snapshot, restore, compaction (see design §8) ---
 
+// --- Mandarin Lineup ---
+// meta.lineup = { patterns: { id: { box, clean, lastCleanSeason, t } },
+//   history: { levelId: { seasons, good, best } }, flags: [...], last, recent: [vpIds] }
+export function lineupState() {
+  return { patterns: {}, history: {}, flags: [], last: null, recent: [], ...(meta().lineup || {}) };
+}
+
+export function saveLineupState(l) {
+  const m = meta();
+  m.lineup = l;
+  saveMeta(m);
+}
+
+// run: { level, score, rank, order, words, clean, pace, durationSec, … }
+// patterns: the updated pattern states (worked out by lineup/engine.js).
+export function recordLineupRun(run, patterns, { goodScore = 80 } = {}) {
+  const m = meta();
+  const today = dayNumber();
+  m.runs.push([today, `l${run.level[0]}`, run.score, run.order, run.words, run.clean, run.pace, run.durationSec]);
+  if (m.runs.length > 500) m.runs = m.runs.slice(-500);
+  if (!m.days.includes(today)) m.days.push(today);
+  const key = `lineup-${run.level}`;
+  const prevBest = m.bests[key] ?? null;
+  const isBest = prevBest == null || run.score > prevBest;
+  if (isBest) m.bests[key] = run.score;
+  const l = { patterns: {}, history: {}, flags: [], last: null, recent: [], ...(m.lineup || {}) };
+  l.patterns = patterns;
+  const h = l.history[run.level] || { seasons: 0, good: 0, best: 0 };
+  l.history[run.level] = {
+    seasons: h.seasons + 1,
+    good: h.good + (run.score >= goodScore ? 1 : 0),
+    best: Math.max(h.best, run.score),
+  };
+  l.last = { ...run, t: Date.now() };
+  m.lineup = l;
+  saveMeta(m);
+  return { isBest, prevBest, history: l.history };
+}
+
+function mergeLineup(a, b) {
+  if (!a) return b || null;
+  if (!b) return a;
+  const patterns = { ...a.patterns };
+  for (const [id, st] of Object.entries(b.patterns || {})) {
+    if (!patterns[id] || (st.t || 0) > (patterns[id].t || 0)) patterns[id] = st;
+  }
+  const history = { ...a.history };
+  for (const [lv, h] of Object.entries(b.history || {})) {
+    const x = history[lv] || { seasons: 0, good: 0, best: 0 };
+    history[lv] = { seasons: Math.max(x.seasons, h.seasons), good: Math.max(x.good, h.good), best: Math.max(x.best, h.best) };
+  }
+  const flagKeys = new Set();
+  const flags = [...(a.flags || []), ...(b.flags || [])].filter(f => !flagKeys.has(f.hanzi) && flagKeys.add(f.hanzi)).slice(-20);
+  const last = (b.last?.t || 0) > (a.last?.t || 0) ? b.last : a.last;
+  return { patterns, history, flags, last, recent: a.recent || [] };
+}
+
 export function snapshot() {
   const s = settings();
   const m = meta();
@@ -313,6 +370,7 @@ export function snapshot() {
     bests: m.bests,
     days: m.days.slice(-400),
     runs: m.runs.slice(-100),
+    lineup: m.lineup ? { patterns: m.lineup.patterns, history: m.lineup.history, flags: m.lineup.flags, last: m.lineup.last } : null,
     words,
   };
 }
@@ -350,6 +408,7 @@ export function mergeSnapshots(local, incoming) {
     bests,
     days,
     runs,
+    lineup: mergeLineup(local.lineup, incoming.lineup),
     words,
   };
 }
@@ -359,7 +418,7 @@ function adoptSnapshot(snap, extraMeta = {}) {
   write(KEYS.attempts, []);
   saveSettings({ stage: snap.settings.stage, autoUnlock: snap.settings.autoUnlock, pinHash: snap.settings.pinHash, deviceName: snap.settings.deviceName || '' });
   const m = meta();
-  saveMeta({ ...m, bests: snap.bests, days: snap.days, runs: snap.runs, ...extraMeta });
+  saveMeta({ ...m, bests: snap.bests, days: snap.days, runs: snap.runs, lineup: snap.lineup ?? m.lineup ?? null, ...extraMeta });
   stateCache = null;
 }
 
